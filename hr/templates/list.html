@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}<h1>{{ title }}</h1>
+{% if can_add %}<a class="btn btn-primary mb-3" href="{% url 'add' slug %}">Add new</a>{% endif %}
+{% if slug == "payroll" %}<a class="btn btn-outline-secondary mb-3" href="/export/pdf/">Download PDF</a> <a class="btn btn-outline-secondary mb-3" href="/export/excel/">Download Excel</a>{% endif %}
+<div class="table-responsive"><table class="table table-striped bg-white"><tr>{% for h in heads %}<th>{{ h }}</th>{% endfor %}<th></th></tr>
+{% for o, values in rows %}<tr>{% for v in values %}<td>{{ v|default_if_none:"-" }}</td>{% endfor %}<td class="text-nowrap">
+{% if user.is_staff %}
+{% if slug == "leaves" and o.status == "Pending" %}<form class="d-inline" method="post">{% csrf_token %}<button class="btn btn-sm btn-success" formaction="{% url 'decide' o.pk 'Approved' %}">Approve</button> <button class="btn btn-sm btn-warning" formaction="{% url 'decide' o.pk 'Rejected' %}">Reject</button></form>{% endif %}
+<a class="btn btn-sm btn-outline-primary" href="{% url 'edit' slug o.pk %}">Edit</a>
+<form class="d-inline" method="post" action="{% url 'delete' slug o.pk %}" onsubmit="return confirm('Delete this record?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+{% endif %}</td></tr>{% empty %}<tr><td colspan="9">No records yet.</td></tr>{% endfor %}</table></div>{% endblock %}

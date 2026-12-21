@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Welcome, {{ emp.name|default:user.username }}</h1>
+{% if emp %}<p>{{ emp.designation }}, {{ emp.department }}</p>{% endif %}
+<div class="row g-3">{% for label, n in stats %}<div class="col-6 col-md-3"><div class="card p-3"><div class="fs-3">{{ n }}</div>{{ label }}</div></div>{% endfor %}</div>
+{% if user.is_staff %}<h1 class="mt-4">Employees by department</h1><div style="max-width:640px"><canvas id="c"></canvas></div>
+{{ chart|json_script:"d" }}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>const d=JSON.parse(document.getElementById('d').textContent);new Chart(document.getElementById('c'),{type:'bar',data:{labels:d.map(x=>x.department),datasets:[{label:'Employees',data:d.map(x=>x.n),backgroundColor:'#1a237e'}]},options:{scales:{y:{ticks:{precision:0}}}}})</script>{% endif %}{% endblock %}
